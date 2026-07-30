@@ -1,0 +1,120 @@
+import { useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { Download, Eye, RefreshCw, Search } from "lucide-react";
+import { toast } from "sonner";
+import AppShell from "@/components/layout/AppShell";
+import SectionCard from "@/components/SectionCard";
+import StatusBadge from "@/components/StatusBadge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { reports, reportDetail } from "@/data/sampleData";
+import { downloadReportPdf } from "@/services/reportService";
+
+export default function ReportsPage() {
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("All Statuses");
+  const [range, setRange] = useState("Last 6 Months");
+
+  const rows = useMemo(
+    () =>
+      reports.filter(
+        (r) =>
+          `${r.id} ${r.building} ${r.engineer}`.toLowerCase().includes(query.toLowerCase()) &&
+          (status === "All Statuses" || r.status === status),
+      ),
+    [query, status],
+  );
+
+  return (
+    <AppShell title="Reports" subtitle="Generated structural inspection and audit reports">
+      <SectionCard title="Report Library">
+        <div className="mb-4 flex flex-col gap-2 lg:flex-row">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search reports"
+              aria-label="Search reports"
+              className="h-10 rounded-xl pl-9"
+            />
+          </div>
+          <Select value={range} onValueChange={setRange}>
+            <SelectTrigger className="h-10 w-full rounded-xl lg:w-[170px]" aria-label="Date filter">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {["Last 7 Days", "Last 30 Days", "Last 6 Months", "Last 12 Months"].map((r) => (
+                <SelectItem key={r} value={r}>{r}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={status} onValueChange={setStatus}>
+            <SelectTrigger className="h-10 w-full rounded-xl lg:w-[180px]" aria-label="Report status filter">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {["All Statuses", "Approved", "Pending Approval", "Draft"].map((s) => (
+                <SelectItem key={s} value={s}>{s}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-2">
+          {rows.map((report) => (
+            <article key={report.id} className="rounded-2xl border border-border p-4">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+                <div className="min-w-0">
+                  <h3 className="truncate text-sm font-semibold">{report.building}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    {report.id} · Inspection {report.inspectionId}
+                  </p>
+                </div>
+                <StatusBadge status={report.status} />
+              </div>
+              <dl className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+                <div><dt className="inline">Inspection date: </dt><dd className="inline text-foreground">{report.inspectionDate}</dd></div>
+                <div><dt className="inline">Generated: </dt><dd className="inline text-foreground">{report.generatedAt}</dd></div>
+                <div className="col-span-2"><dt className="inline">Engineer: </dt><dd className="inline text-foreground">{report.engineer}</dd></div>
+              </dl>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button asChild size="sm" className="rounded-xl">
+                  <Link to="/reports/$reportId" params={{ reportId: report.id }}>
+                    <Eye className="mr-1.5 h-3.5 w-3.5" /> View
+                  </Link>
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="rounded-xl"
+                  onClick={() => downloadReportPdf({ ...reportDetail, id: report.id, building: report.building })}
+                >
+                  <Download className="mr-1.5 h-3.5 w-3.5" /> Download
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="rounded-xl"
+                  onClick={() => toast.success("Report generated successfully.")}
+                >
+                  <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Regenerate
+                </Button>
+              </div>
+            </article>
+          ))}
+        </div>
+        {rows.length === 0 && (
+          <p className="py-10 text-center text-sm text-muted-foreground">No reports match your filters.</p>
+        )}
+      </SectionCard>
+    </AppShell>
+  );
+}
