@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Eye, FileDown, ListFilter, Pencil, Search } from "lucide-react";
+import { Eye, ListFilter, Pencil, Search } from "lucide-react";
 import { toast } from "sonner";
 import SectionCard from "@/components/SectionCard";
 import StatusBadge from "@/components/StatusBadge";

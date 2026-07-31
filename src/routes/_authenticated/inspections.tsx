@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import InspectionsPage from "@/pages/InspectionsPage";
 
-export const Route = createFileRoute("/inspections")({
+export const Route = createFileRoute("/_authenticated/inspections")({
   head: () => ({
     meta: [
       { title: "Inspections — NimaStruct" },
