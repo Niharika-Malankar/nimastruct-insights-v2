@@ -1,13 +1,18 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import StatusBadge from "@/components/StatusBadge";
-import { inspections } from "@/data/sampleData";
+import { listInspections } from "@/services/inspectionService";
 import { cn } from "@/lib/utils";
 
 export default function InspectionHistoryPanel({ selectedId, onSelect, onNew }) {
   const [query, setQuery] = useState("");
+  const { data: inspections = [], isLoading } = useQuery({
+    queryKey: ["inspections"],
+    queryFn: listInspections,
+  });
   const rows = inspections.filter((i) =>
     `${i.building} ${i.type}`.toLowerCase().includes(query.toLowerCase()),
   );
@@ -31,6 +36,11 @@ export default function InspectionHistoryPanel({ selectedId, onSelect, onNew }) 
         Recent Inspections
       </h2>
       <ul className="space-y-2">
+        {rows.length === 0 && (
+          <li className="rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
+            {isLoading ? "Loading…" : "No saved inspections yet."}
+          </li>
+        )}
         {rows.map((item) => (
           <li key={item.id}>
             <button

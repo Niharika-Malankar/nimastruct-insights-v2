@@ -14,16 +14,287 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      findings: {
+        Row: {
+          ai_confidence: number | null
+          ai_observation: string | null
+          created_at: string
+          created_by: string
+          defect_category: string | null
+          engineer_remarks: string | null
+          final_severity: Database["public"]["Enums"]["severity_level"] | null
+          id: string
+          image_id: string | null
+          inspection_id: string
+          preliminary_severity:
+            | Database["public"]["Enums"]["severity_level"]
+            | null
+          recommendation: string | null
+          updated_at: string
+          verification_status: Database["public"]["Enums"]["verification_status"]
+          verified_by: string | null
+          verified_observation: string | null
+        }
+        Insert: {
+          ai_confidence?: number | null
+          ai_observation?: string | null
+          created_at?: string
+          created_by: string
+          defect_category?: string | null
+          engineer_remarks?: string | null
+          final_severity?: Database["public"]["Enums"]["severity_level"] | null
+          id?: string
+          image_id?: string | null
+          inspection_id: string
+          preliminary_severity?:
+            | Database["public"]["Enums"]["severity_level"]
+            | null
+          recommendation?: string | null
+          updated_at?: string
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+          verified_by?: string | null
+          verified_observation?: string | null
+        }
+        Update: {
+          ai_confidence?: number | null
+          ai_observation?: string | null
+          created_at?: string
+          created_by?: string
+          defect_category?: string | null
+          engineer_remarks?: string | null
+          final_severity?: Database["public"]["Enums"]["severity_level"] | null
+          id?: string
+          image_id?: string | null
+          inspection_id?: string
+          preliminary_severity?:
+            | Database["public"]["Enums"]["severity_level"]
+            | null
+          recommendation?: string | null
+          updated_at?: string
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+          verified_by?: string | null
+          verified_observation?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "findings_image_id_fkey"
+            columns: ["image_id"]
+            isOneToOne: false
+            referencedRelation: "inspection_images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "findings_inspection_id_fkey"
+            columns: ["inspection_id"]
+            isOneToOne: false
+            referencedRelation: "inspections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inspection_images: {
+        Row: {
+          component: string | null
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string
+          inspection_id: string
+          updated_at: string
+          uploaded_by: string
+        }
+        Insert: {
+          component?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url: string
+          inspection_id: string
+          updated_at?: string
+          uploaded_by: string
+        }
+        Update: {
+          component?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string
+          inspection_id?: string
+          updated_at?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspection_images_inspection_id_fkey"
+            columns: ["inspection_id"]
+            isOneToOne: false
+            referencedRelation: "inspections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inspections: {
+        Row: {
+          building_age: string | null
+          building_name: string
+          building_type: string | null
+          created_at: string
+          created_by: string
+          id: string
+          inspection_date: string
+          inspection_type: string
+          inspector_id: string | null
+          inspector_name: string | null
+          location: string | null
+          owner_name: string | null
+          status: Database["public"]["Enums"]["inspection_status"]
+          updated_at: string
+        }
+        Insert: {
+          building_age?: string | null
+          building_name: string
+          building_type?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          inspection_date?: string
+          inspection_type?: string
+          inspector_id?: string | null
+          inspector_name?: string | null
+          location?: string | null
+          owner_name?: string | null
+          status?: Database["public"]["Enums"]["inspection_status"]
+          updated_at?: string
+        }
+        Update: {
+          building_age?: string | null
+          building_name?: string
+          building_type?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          inspection_date?: string
+          inspection_type?: string
+          inspector_id?: string | null
+          inspector_name?: string | null
+          location?: string | null
+          owner_name?: string | null
+          status?: Database["public"]["Enums"]["inspection_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      reports: {
+        Row: {
+          approval_status: Database["public"]["Enums"]["report_status"]
+          generated_at: string
+          generated_by: string
+          id: string
+          inspection_id: string
+          report_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          approval_status?: Database["public"]["Enums"]["report_status"]
+          generated_at?: string
+          generated_by: string
+          id?: string
+          inspection_id: string
+          report_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          approval_status?: Database["public"]["Enums"]["report_status"]
+          generated_at?: string
+          generated_by?: string
+          id?: string
+          inspection_id?: string
+          report_url?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_inspection_id_fkey"
+            columns: ["inspection_id"]
+            isOneToOne: false
+            referencedRelation: "inspections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "engineer" | "inspector" | "viewer"
+      inspection_status:
+        | "Draft"
+        | "In Progress"
+        | "Needs Review"
+        | "Completed"
+        | "High Priority"
+        | "Critical"
+      report_status: "Draft" | "Pending Approval" | "Approved" | "Rejected"
+      severity_level: "Low" | "Moderate" | "High" | "Critical"
+      verification_status: "Pending" | "Accepted" | "Edited" | "Rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +421,19 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "engineer", "inspector", "viewer"],
+      inspection_status: [
+        "Draft",
+        "In Progress",
+        "Needs Review",
+        "Completed",
+        "High Priority",
+        "Critical",
+      ],
+      report_status: ["Draft", "Pending Approval", "Approved", "Rejected"],
+      severity_level: ["Low", "Moderate", "High", "Critical"],
+      verification_status: ["Pending", "Accepted", "Edited", "Rejected"],
+    },
   },
 } as const

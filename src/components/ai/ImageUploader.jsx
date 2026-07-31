@@ -26,7 +26,7 @@ export default function ImageUploader({ image, onImage, onRemove, onAnalyze, ana
     reader.onerror = () => toast.error("Unable to upload the image. Please try again.");
     reader.onload = () => {
       setProgress(100);
-      onImage({ name: file.name, url: reader.result, size: file.size });
+      onImage({ name: file.name, url: reader.result, size: file.size, file });
       toast.success("Image uploaded successfully.");
       setTimeout(() => setProgress(0), 600);
     };
