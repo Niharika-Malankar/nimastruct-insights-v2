@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import ScannerPage from "@/pages/ScannerPage";
 
-export const Route = createFileRoute("/scanner")({
+export const Route = createFileRoute("/_authenticated/scanner")({
   head: () => ({
     meta: [
       { title: "AI Scanner — NimaStruct Inspection Workspace" },

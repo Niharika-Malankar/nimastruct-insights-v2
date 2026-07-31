@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Eye, FileDown, ListFilter, Pencil, Search } from "lucide-react";
+import { Eye, ListFilter, Pencil, Search } from "lucide-react";
 import { toast } from "sonner";
 import SectionCard from "@/components/SectionCard";
 import StatusBadge from "@/components/StatusBadge";
@@ -13,24 +14,28 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { inspections } from "@/data/sampleData";
+import { listInspections } from "@/services/inspectionService";
 
 const statuses = ["All Statuses", "Completed", "In Progress", "Draft", "Needs Review"];
 
 export default function InspectionTable({ title = "Recent Inspections", description }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("All Statuses");
+  const { data: inspections = [], isLoading } = useQuery({
+    queryKey: ["inspections"],
+    queryFn: listInspections,
+  });
 
   const rows = useMemo(
     () =>
       inspections.filter((item) => {
-        const matchesQuery = `${item.id} ${item.building} ${item.type}`
+        const matchesQuery = `${item.shortId} ${item.building} ${item.type}`
           .toLowerCase()
           .includes(query.toLowerCase());
         const matchesStatus = status === "All Statuses" || item.status === status;
         return matchesQuery && matchesStatus;
       }),
-    [query, status],
+    [inspections, query, status],
   );
 
   return (
@@ -73,7 +78,7 @@ export default function InspectionTable({ title = "Recent Inspections", descript
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{row.building}</p>
                 <p className="text-xs text-muted-foreground">
-                  {row.id} · {row.type}
+                  {row.shortId} · {row.type}
                 </p>
               </div>
               <StatusBadge status={row.status} />
@@ -84,9 +89,6 @@ export default function InspectionTable({ title = "Recent Inspections", descript
             <div className="mt-3 flex gap-2">
               <Button asChild size="sm" variant="outline" className="flex-1 rounded-xl">
                 <Link to="/scanner">View</Link>
-              </Button>
-              <Button asChild size="sm" className="flex-1 rounded-xl">
-                <Link to="/reports/$reportId" params={{ reportId: "RPT-2041" }}>Report</Link>
               </Button>
             </div>
           </div>
@@ -110,7 +112,7 @@ export default function InspectionTable({ title = "Recent Inspections", descript
           <tbody>
             {rows.map((row) => (
               <tr key={row.id} className="border-b border-border last:border-0 hover:bg-muted/60">
-                <td className="px-3 py-3 font-medium">{row.id}</td>
+                <td className="px-3 py-3 font-medium">{row.shortId}</td>
                 <td className="px-3 py-3">{row.building}</td>
                 <td className="px-3 py-3 text-muted-foreground">{row.type}</td>
                 <td className="px-3 py-3 text-muted-foreground">{row.date}</td>
@@ -118,20 +120,11 @@ export default function InspectionTable({ title = "Recent Inspections", descript
                 <td className="px-3 py-3"><StatusBadge status={row.status} /></td>
                 <td className="px-3 py-3">
                   <div className="flex justify-end gap-1">
-                    <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label={`View ${row.id}`}>
+                    <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label={`View ${row.shortId}`}>
                       <Link to="/scanner"><Eye className="h-4 w-4" /></Link>
                     </Button>
-                    <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label={`Edit ${row.id}`}>
+                    <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label={`Edit ${row.shortId}`}>
                       <Link to="/scanner"><Pencil className="h-4 w-4" /></Link>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 rounded-lg text-brand hover:text-brand-hover"
-                      aria-label={`Generate report for ${row.id}`}
-                      onClick={() => toast.success("Report generated successfully.")}
-                    >
-                      <FileDown className="h-4 w-4" />
                     </Button>
                   </div>
                 </td>
@@ -140,7 +133,9 @@ export default function InspectionTable({ title = "Recent Inspections", descript
           </tbody>
         </table>
         {rows.length === 0 && (
-          <p className="py-10 text-center text-sm text-muted-foreground">No inspections match your filters.</p>
+          <p className="py-10 text-center text-sm text-muted-foreground">
+            {isLoading ? "Loading inspections…" : "No inspections yet. Start a new inspection to see it here."}
+          </p>
         )}
       </div>
     </SectionCard>

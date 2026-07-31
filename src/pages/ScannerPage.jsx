@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { Paperclip, Send, Sparkles, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import AppShell from "@/components/layout/AppShell";
@@ -27,10 +28,17 @@ import {
 } from "@/services/aiService";
 import {
   defectOptions,
-  inspections,
   severityOptions,
   structuralComponents,
 } from "@/data/sampleData";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  createInspection,
+  createReport,
+  saveFinding,
+  updateInspection,
+  uploadInspectionImage,
+} from "@/services/inspectionService";
 import { cn } from "@/lib/utils";
 
 const emptyDetails = {
@@ -45,7 +53,12 @@ const emptyDetails = {
 
 export default function ScannerPage() {
   const navigate = useNavigate();
-  const [selected, setSelected] = useState(inspections[0]);
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const [selected, setSelected] = useState(null);
+  const [inspectionId, setInspectionId] = useState(null);
+  const [imageRecordId, setImageRecordId] = useState(null);
+  const [saving, setSaving] = useState(false);
   const [details, setDetails] = useState(emptyDetails);
   const [component, setComponent] = useState("Column");
   const [image, setImage] = useState(null);
@@ -65,6 +78,91 @@ export default function ScannerPage() {
     recommendation: "",
     remarks: "",
   });
+
+  const summaryInspection = selected ?? {
+    building: details.buildingName,
+    type: details.inspectionType ?? "Structural Audit",
+    buildingType: details.buildingType,
+    age: `${details.buildingAge} Years Old`,
+    location: details.location,
+  };
+
+  const persistInspection = async () => {
+    if (!user) {
+      toast.error("Please sign in to save this inspection.");
+      return null;
+    }
+    if (!details.buildingName || !details.location) {
+      toast.error("Please complete the required inspection details.");
+      return null;
+    }
+    if (inspectionId) {
+      await updateInspection(inspectionId, {
+        building_name: details.buildingName,
+        location: details.location,
+        building_type: details.buildingType,
+        building_age: String(details.buildingAge ?? ""),
+        owner_name: details.ownerName,
+        inspection_date: details.inspectionDate,
+        inspector_name: details.inspectorName,
+      });
+      queryClient.invalidateQueries({ queryKey: ["inspections"] });
+      return inspectionId;
+    }
+    const created = await createInspection(details, user.id);
+    setInspectionId(created.id);
+    queryClient.invalidateQueries({ queryKey: ["inspections"] });
+    return created.id;
+  };
+
+  const handleSaveDraft = async () => {
+    setSaving(true);
+    try {
+      const id = await persistInspection();
+      if (id) toast.success("Draft saved successfully.");
+    } catch (error) {
+      toast.error(error.message ?? "Unable to save this inspection.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveFinding = async () => {
+    if (!verification.observation.trim()) {
+      toast.error("Please complete the required inspection details.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const id = await persistInspection();
+      if (!id) return;
+      let imageId = imageRecordId;
+      if (!imageId && image?.file) {
+        const record = await uploadInspectionImage({
+          file: image.file,
+          inspectionId: id,
+          component,
+          userId: user.id,
+        });
+        imageId = record.id;
+        setImageRecordId(record.id);
+      }
+      await saveFinding({
+        inspectionId: id,
+        imageId,
+        ai: aiResult,
+        verified: verification,
+        userId: user.id,
+      });
+      queryClient.invalidateQueries({ queryKey: ["inspections"] });
+      setStep(4);
+      toast.success("Finding verified successfully.");
+    } catch (error) {
+      toast.error(error.message ?? "Unable to save this finding.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const update = (key) => (e) => setDetails((d) => ({ ...d, [key]: e.target.value }));
   const updateVerification = (key, value) => setVerification((v) => ({ ...v, [key]: value }));
@@ -117,27 +215,53 @@ export default function ScannerPage() {
     setAsking(false);
   };
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     setGenerating(true);
-    setTimeout(() => {
-      setGenerating(false);
+    try {
+      const id = await persistInspection();
+      if (!id) return;
+      await updateInspection(id, { status: "Completed" });
+      const report = await createReport({ inspectionId: id, userId: user.id });
+      queryClient.invalidateQueries({ queryKey: ["reports"] });
+      queryClient.invalidateQueries({ queryKey: ["inspections"] });
       toast.success("Report generated successfully.");
-      navigate({ to: "/reports/$reportId", params: { reportId: "RPT-2041" } });
-    }, 1400);
+      navigate({ to: "/reports/$reportId", params: { reportId: report.id } });
+    } catch (error) {
+      toast.error(error.message ?? "Unable to generate the report.");
+    } finally {
+      setGenerating(false);
+    }
   };
 
   return (
     <AppShell title="AI Scanner" subtitle="AI-assisted structural inspection workspace">
       <div className="grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)_300px]">
         <InspectionHistoryPanel
-          selectedId={selected.id}
-          onSelect={setSelected}
+          selectedId={selected?.id}
+          onSelect={(item) => {
+            setSelected(item);
+            setInspectionId(item.id);
+            setImageRecordId(null);
+            setDetails({
+              buildingName: item.building_name ?? item.building ?? "",
+              location: item.location ?? "",
+              buildingType: item.building_type ?? "Residential",
+              buildingAge: item.building_age ?? "",
+              ownerName: item.owner_name ?? "",
+              inspectionDate: item.inspection_date ?? "",
+              inspectorName: item.inspector_name ?? "",
+            });
+            setStep(1);
+          }}
           onNew={() => {
-            setSelected(inspections[0]);
+            setSelected(null);
+            setInspectionId(null);
+            setImageRecordId(null);
+            setDetails(emptyDetails);
             setStep(0);
             setImage(null);
             setAiResult(null);
-            toast.success("Inspection created successfully.");
+            toast.success("New inspection started.");
           }}
         />
 
@@ -312,16 +436,10 @@ export default function ScannerPage() {
               </div>
               <Button
                 className="rounded-xl sm:w-fit"
-                onClick={() => {
-                  if (!verification.observation.trim()) {
-                    toast.error("Please complete the required inspection details.");
-                    return;
-                  }
-                  setStep(4);
-                  toast.success("Finding verified successfully.");
-                }}
+                onClick={handleSaveFinding}
+                disabled={saving}
               >
-                Save Verified Finding
+                {saving ? "Saving…" : "Save Verified Finding"}
               </Button>
             </div>
           </SectionCard>
@@ -354,10 +472,10 @@ export default function ScannerPage() {
         </div>
 
         <InspectionSummaryPanel
-          inspection={selected}
+          inspection={summaryInspection}
           step={step}
           generating={generating}
-          onSaveDraft={() => toast.success("Draft saved successfully.")}
+          onSaveDraft={handleSaveDraft}
           onReview={() => toast.success("Inspection sent for engineer review.")}
           onGenerateReport={handleGenerate}
         />

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Download, Eye, RefreshCw, Search } from "lucide-react";
+import { Download, Eye, Search } from "lucide-react";
 import { toast } from "sonner";
 import AppShell from "@/components/layout/AppShell";
 import SectionCard from "@/components/SectionCard";
@@ -14,22 +15,26 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { reports, reportDetail } from "@/data/sampleData";
+import { getReportDetail, listReports } from "@/services/inspectionService";
 import { downloadReportPdf } from "@/services/reportService";
 
 export default function ReportsPage() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("All Statuses");
   const [range, setRange] = useState("Last 6 Months");
+  const { data: reports = [], isLoading } = useQuery({
+    queryKey: ["reports"],
+    queryFn: listReports,
+  });
 
   const rows = useMemo(
     () =>
       reports.filter(
         (r) =>
-          `${r.id} ${r.building} ${r.engineer}`.toLowerCase().includes(query.toLowerCase()) &&
+          `${r.shortId} ${r.building} ${r.engineer}`.toLowerCase().includes(query.toLowerCase()) &&
           (status === "All Statuses" || r.status === status),
       ),
-    [query, status],
+    [reports, query, status],
   );
 
   return (
@@ -75,7 +80,7 @@ export default function ReportsPage() {
                 <div className="min-w-0">
                   <h3 className="truncate text-sm font-semibold">{report.building}</h3>
                   <p className="text-xs text-muted-foreground">
-                    {report.id} · Inspection {report.inspectionId}
+                    {report.shortId}
                   </p>
                 </div>
                 <StatusBadge status={report.status} />
@@ -95,24 +100,25 @@ export default function ReportsPage() {
                   size="sm"
                   variant="outline"
                   className="rounded-xl"
-                  onClick={() => downloadReportPdf({ ...reportDetail, id: report.id, building: report.building })}
+                  onClick={async () => {
+                    const detail = await getReportDetail(report.id);
+                    if (!detail) {
+                      toast.error("Unable to load this report. Please try again.");
+                      return;
+                    }
+                    await downloadReportPdf(detail);
+                  }}
                 >
                   <Download className="mr-1.5 h-3.5 w-3.5" /> Download
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="rounded-xl"
-                  onClick={() => toast.success("Report generated successfully.")}
-                >
-                  <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Regenerate
                 </Button>
               </div>
             </article>
           ))}
         </div>
         {rows.length === 0 && (
-          <p className="py-10 text-center text-sm text-muted-foreground">No reports match your filters.</p>
+          <p className="py-10 text-center text-sm text-muted-foreground">
+            {isLoading ? "Loading reports…" : "No reports yet. Generate one from an inspection."}
+          </p>
         )}
       </SectionCard>
     </AppShell>

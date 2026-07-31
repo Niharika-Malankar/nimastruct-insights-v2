@@ -1,31 +1,63 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { HardHat } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 export default function AuthPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
-  const submit = (message) => (e) => {
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) navigate({ to: "/", replace: true });
+    });
+  }, [navigate]);
+
+  const handleLogin = async (e) => {
     e.preventDefault();
+    const form = new FormData(e.currentTarget);
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      toast.success(message);
-      navigate({ to: "/" });
-    }, 700);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: form.get("email"),
+      password: form.get("password"),
+    });
+    setLoading(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Signed in successfully.");
+    navigate({ to: "/", replace: true });
+  };
+
+  const handleSignup = async (e) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    setLoading(true);
+    const { data, error } = await supabase.auth.signUp({
+      email: form.get("email"),
+      password: form.get("password"),
+      options: {
+        emailRedirectTo: `${window.location.origin}/`,
+        data: { full_name: form.get("fullName") },
+      },
+    });
+    setLoading(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    if (!data.session) {
+      toast.success("Account created. Please confirm your email, then log in.");
+      return;
+    }
+    toast.success("Account created successfully.");
+    navigate({ to: "/", replace: true });
   };
 
   return (
@@ -66,14 +98,14 @@ export default function AuthPage() {
             </TabsList>
 
             <TabsContent value="login">
-              <form className="mt-4 grid gap-4" onSubmit={submit("Signed in successfully.")}>
+              <form className="mt-4 grid gap-4" onSubmit={handleLogin}>
                 <div className="space-y-1.5">
                   <Label htmlFor="loginEmail">Email</Label>
-                  <Input id="loginEmail" type="email" required className="rounded-xl" placeholder="you@firm.com" />
+                  <Input id="loginEmail" name="email" type="email" required className="rounded-xl" placeholder="you@firm.com" />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="loginPassword">Password</Label>
-                  <Input id="loginPassword" type="password" required className="rounded-xl" placeholder="••••••••" />
+                  <Input id="loginPassword" name="password" type="password" required className="rounded-xl" placeholder="••••••••" />
                 </div>
                 <Button type="submit" className="rounded-xl" disabled={loading}>
                   {loading ? "Signing in…" : "Log in"}
@@ -82,33 +114,25 @@ export default function AuthPage() {
             </TabsContent>
 
             <TabsContent value="signup">
-              <form className="mt-4 grid gap-4" onSubmit={submit("Account created successfully.")}>
+              <form className="mt-4 grid gap-4" onSubmit={handleSignup}>
                 <div className="space-y-1.5">
                   <Label htmlFor="name">Full name</Label>
-                  <Input id="name" required className="rounded-xl" placeholder="Er. Aditya Menon" />
+                  <Input id="name" name="fullName" required className="rounded-xl" placeholder="Er. Aditya Menon" />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="signupEmail">Email</Label>
-                  <Input id="signupEmail" type="email" required className="rounded-xl" placeholder="you@firm.com" />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="signupRole">Role</Label>
-                  <Select defaultValue="Engineer">
-                    <SelectTrigger id="signupRole" className="rounded-xl"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {["Admin", "Engineer", "Inspector", "Viewer"].map((r) => (
-                        <SelectItem key={r} value={r}>{r}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Input id="signupEmail" name="email" type="email" required className="rounded-xl" placeholder="you@firm.com" />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="signupPassword">Password</Label>
-                  <Input id="signupPassword" type="password" required className="rounded-xl" placeholder="••••••••" />
+                  <Input id="signupPassword" name="password" type="password" minLength={6} required className="rounded-xl" placeholder="••••••••" />
                 </div>
                 <Button type="submit" className="rounded-xl" disabled={loading}>
                   {loading ? "Creating account…" : "Create account"}
                 </Button>
+                <p className="text-xs text-muted-foreground">
+                  New accounts are created with the Engineer role.
+                </p>
               </form>
             </TabsContent>
           </Tabs>

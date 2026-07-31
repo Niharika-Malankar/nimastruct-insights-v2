@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Download, ArrowLeft, HardHat } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -7,7 +8,7 @@ import SectionCard from "@/components/SectionCard";
 import StatusBadge from "@/components/StatusBadge";
 import AiDisclaimer from "@/components/AiDisclaimer";
 import { Button } from "@/components/ui/button";
-import { reportDetail } from "@/data/sampleData";
+import { getReportDetail } from "@/services/inspectionService";
 import { downloadReportPdf } from "@/services/reportService";
 
 function Detail({ label, value }) {
@@ -21,9 +22,14 @@ function Detail({ label, value }) {
 
 export default function ReportPreviewPage({ reportId }) {
   const [downloading, setDownloading] = useState(false);
-  const report = { ...reportDetail, id: reportId ?? reportDetail.id };
+  const { data: report, isLoading } = useQuery({
+    queryKey: ["report", reportId],
+    queryFn: () => getReportDetail(reportId),
+    enabled: Boolean(reportId),
+  });
 
   const handleDownload = async () => {
+    if (!report) return;
     setDownloading(true);
     try {
       await downloadReportPdf(report);
@@ -34,6 +40,23 @@ export default function ReportPreviewPage({ reportId }) {
       setDownloading(false);
     }
   };
+
+  if (!report) {
+    return (
+      <AppShell title="Report" subtitle="Structural inspection and audit report">
+        <SectionCard>
+          <p className="py-10 text-center text-sm text-muted-foreground">
+            {isLoading ? "Loading report…" : "This report could not be found."}
+          </p>
+          <div className="flex justify-center">
+            <Button asChild variant="outline" className="rounded-xl">
+              <Link to="/reports"><ArrowLeft className="mr-1.5 h-4 w-4" /> Back to reports</Link>
+            </Button>
+          </div>
+        </SectionCard>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell title={`Report ${report.id}`} subtitle={`${report.building} · ${report.inspectionType}`}>

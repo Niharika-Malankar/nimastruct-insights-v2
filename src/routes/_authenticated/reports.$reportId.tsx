@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import ReportPreviewPage from "@/pages/ReportPreviewPage";
 
-export const Route = createFileRoute("/reports/$reportId")({
+export const Route = createFileRoute("/_authenticated/reports/$reportId")({
   head: ({ params }) => ({
     meta: [
       { title: `Report ${params.reportId} — NimaStruct` },
