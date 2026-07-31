@@ -39,7 +39,7 @@ export default function AuthPage() {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: form.get("email"),
       password: form.get("password"),
       options: {
@@ -52,7 +52,11 @@ export default function AuthPage() {
       toast.error(error.message);
       return;
     }
-    toast.success("Account created successfully. Check your email if confirmation is required.");
+    if (!data.session) {
+      toast.success("Account created. Please confirm your email, then log in.");
+      return;
+    }
+    toast.success("Account created successfully.");
     navigate({ to: "/", replace: true });
   };
 
