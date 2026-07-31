@@ -88,7 +88,7 @@ export default function InspectionTable({ title = "Recent Inspections", descript
             </p>
             <div className="mt-3 flex gap-2">
               <Button asChild size="sm" variant="outline" className="flex-1 rounded-xl">
-                <Link to="/scanner" search={{ inspectionId: row.id }}>View</Link>
+                <Link to="/scanner">View</Link>
               </Button>
             </div>
           </div>
@@ -121,10 +121,10 @@ export default function InspectionTable({ title = "Recent Inspections", descript
                 <td className="px-3 py-3">
                   <div className="flex justify-end gap-1">
                     <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label={`View ${row.shortId}`}>
-                      <Link to="/scanner" search={{ inspectionId: row.id }}><Eye className="h-4 w-4" /></Link>
+                      <Link to="/scanner"><Eye className="h-4 w-4" /></Link>
                     </Button>
                     <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label={`Edit ${row.shortId}`}>
-                      <Link to="/scanner" search={{ inspectionId: row.id }}><Pencil className="h-4 w-4" /></Link>
+                      <Link to="/scanner"><Pencil className="h-4 w-4" /></Link>
                     </Button>
                   </div>
                 </td>
