@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.can_access_inspection(uuid, uuid) FROM authenticated;
