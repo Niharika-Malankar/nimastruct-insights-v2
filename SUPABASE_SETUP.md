@@ -69,6 +69,8 @@ Open each file in `supabase/migrations/` in order and run them:
 1. `20260731090136_…sql` — tables, enums, RLS, signup trigger
 2. `20260731090205_…sql` — locks down internal functions
 3. `20260731090308_…sql` — storage bucket policies
+4. `20260807043156_…sql` — tightened RLS (users only see their own data)
+5. `20260807043219_…sql` — final permission lockdown
 
 ---
 
