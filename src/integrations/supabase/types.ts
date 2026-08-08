@@ -172,7 +172,7 @@ export type Database = {
         };
         Relationships: [];
       };
-      profiles: {
+      profiless: {
         Row: {
           avatar_url: string | null;
           created_at: string;
@@ -237,7 +237,7 @@ export type Database = {
           },
         ];
       };
-      user_roles: {
+      user_role: {
         Row: {
           created_at: string;
           id: string;

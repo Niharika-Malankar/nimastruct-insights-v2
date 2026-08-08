@@ -48,7 +48,7 @@ export default function SettingsPage() {
     setSaving(true);
     try {
       const { error } = await supabase
-        .from("profiles")
+        .from("profiless")
         .update({ full_name: fullName, email })
         .eq("id", user.id);
       if (error) throw error;

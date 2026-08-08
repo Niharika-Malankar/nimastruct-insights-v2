@@ -38,8 +38,8 @@ export function AuthProvider({ children }) {
     let active = true;
     (async () => {
       const [{ data: p }, { data: r }] = await Promise.all([
-        supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
-        supabase.from("user_roles").select("role").eq("user_id", userId).limit(1).maybeSingle(),
+        supabase.from("profiless").select("*").eq("id", userId).maybeSingle(),
+        supabase.from("user_role").select("role").eq("user_id", userId).limit(1).maybeSingle(),
       ]);
       if (!active) return;
       setProfile(p ?? null);

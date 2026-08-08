@@ -14,8 +14,8 @@ $$;
 
 REVOKE EXECUTE ON FUNCTION public.can_access_inspection(uuid, uuid) FROM PUBLIC, anon;
 
-DROP POLICY IF EXISTS "Authenticated can view profiles" ON public.profiles;
-CREATE POLICY "Users can view own profile" ON public.profiles
+DROP POLICY IF EXISTS "Authenticated can view profiles" ON public.profiless;
+CREATE POLICY "Users can view own profile" ON public.profiless
 FOR SELECT TO authenticated
 USING (auth.uid() = id OR public.has_role(auth.uid(), 'admin'::app_role));
 
