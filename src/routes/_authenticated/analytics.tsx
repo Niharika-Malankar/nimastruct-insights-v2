@@ -7,7 +7,8 @@ export const Route = createFileRoute("/_authenticated/analytics")({
       { title: "Analytics — NimaStruct Inspection Insights" },
       {
         name: "description",
-        content: "Inspection volume, defect categories, severity mix and report generation statistics.",
+        content:
+          "Inspection volume, defect categories, severity mix and report generation statistics.",
       },
       { property: "og:title", content: "Analytics — NimaStruct Inspection Insights" },
       {

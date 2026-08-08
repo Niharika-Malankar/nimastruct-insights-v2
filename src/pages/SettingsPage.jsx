@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import AppShell from "@/components/layout/AppShell";
 import SectionCard from "@/components/SectionCard";
@@ -12,44 +13,95 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 
 const roles = [
   { role: "Admin", description: "Full access, user management and report approval." },
-  { role: "Engineer", description: "Verifies AI observations, signs findings and generates reports." },
-  { role: "Inspector", description: "Creates inspections, uploads images and runs AI analysis." },
+  {
+    role: "Engineer",
+    description: "Verifies AI observations, signs findings and generates reports.",
+  },
+  {
+    role: "Inspector",
+    description: "Creates inspections, uploads images and runs AI analysis.",
+  },
   { role: "Viewer", description: "Read-only access to inspections and published reports." },
 ];
 
 export default function SettingsPage() {
+  const { user, profile, role } = useAuth();
+  const [saving, setSaving] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [selectedRole, setSelectedRole] = useState("Engineer");
+
+  useEffect(() => {
+    if (profile?.full_name) setFullName(profile.full_name);
+    if (user?.email) setEmail(user.email);
+    if (role) setSelectedRole(role.charAt(0).toUpperCase() + role.slice(1));
+  }, [profile, user, role]);
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    if (!user) return;
+    setSaving(true);
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ full_name: fullName, email })
+        .eq("id", user.id);
+      if (error) throw error;
+      toast.success("Profile updated successfully.");
+    } catch (err) {
+      toast.error(err.message ?? "Unable to update profile. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <AppShell title="Settings" subtitle="Profile, roles and inspection preferences">
       <div className="grid gap-4 lg:grid-cols-2">
         <SectionCard title="Profile">
-          <form
-            className="grid gap-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              toast.success("Profile updated successfully.");
-            }}
-          >
+          <form className="grid gap-4" onSubmit={handleSave}>
             <div className="space-y-1.5">
               <Label htmlFor="fullName">Full name</Label>
-              <Input id="fullName" defaultValue="Ar. Nikita Rao" className="rounded-xl" />
+              <Input
+                id="fullName"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className="rounded-xl"
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" defaultValue="nikita.rao@nimastruct.app" className="rounded-xl" />
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="rounded-xl"
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="role">Role</Label>
-              <Select defaultValue="Engineer">
-                <SelectTrigger id="role" className="rounded-xl"><SelectValue /></SelectTrigger>
+              <Select value={selectedRole} onValueChange={setSelectedRole}>
+                <SelectTrigger id="role" className="rounded-xl">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
-                  {roles.map((r) => <SelectItem key={r.role} value={r.role}>{r.role}</SelectItem>)}
+                  {roles.map((r) => (
+                    <SelectItem key={r.role} value={r.role}>
+                      {r.role}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
-            <Button type="submit" className="rounded-xl sm:w-fit">Save changes</Button>
+            <Button type="submit" className="rounded-xl sm:w-fit" disabled={saving}>
+              {saving ? "Saving…" : "Save changes"}
+            </Button>
           </form>
         </SectionCard>
 

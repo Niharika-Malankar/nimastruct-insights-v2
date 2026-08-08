@@ -84,7 +84,11 @@ export default function ImageUploader({ image, onImage, onRemove, onAnalyze, ana
       </span>
       <p className="mt-3 text-sm font-medium">Upload Structural Image</p>
       <p className="text-xs text-muted-foreground">JPG, JPEG, PNG, or WEBP</p>
-      <Button variant="secondary" className="mt-4 rounded-xl" onClick={() => inputRef.current?.click()}>
+      <Button
+        variant="secondary"
+        className="mt-4 rounded-xl"
+        onClick={() => inputRef.current?.click()}
+      >
         Choose Image
       </Button>
       <input

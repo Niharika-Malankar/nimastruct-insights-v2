@@ -13,7 +13,8 @@ export const Route = createFileRoute("/_authenticated/")({
       { property: "og:title", content: "NimaStruct Dashboard — Structural Inspection Overview" },
       {
         property: "og:description",
-        content: "AI-assisted structural inspection and audit reporting for engineers and inspectors.",
+        content:
+          "AI-assisted structural inspection and audit reporting for engineers and inspectors.",
       },
     ],
   }),

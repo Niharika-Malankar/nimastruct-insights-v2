@@ -59,12 +59,17 @@ export default function InspectionTable({ title = "Recent Inspections", descript
           <ListFilter className="mr-1.5 h-4 w-4" /> Filter
         </Button>
         <Select value={status} onValueChange={setStatus}>
-          <SelectTrigger className="h-10 w-full rounded-xl sm:w-[170px]" aria-label="Filter by status">
+          <SelectTrigger
+            className="h-10 w-full rounded-xl sm:w-[170px]"
+            aria-label="Filter by status"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {statuses.map((s) => (
-              <SelectItem key={s} value={s}>{s}</SelectItem>
+              <SelectItem key={s} value={s}>
+                {s}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -88,7 +93,9 @@ export default function InspectionTable({ title = "Recent Inspections", descript
             </p>
             <div className="mt-3 flex gap-2">
               <Button asChild size="sm" variant="outline" className="flex-1 rounded-xl">
-                <Link to="/scanner">View</Link>
+                <Link to="/scanner" search={{ inspectionId: row.id }}>
+                  View
+                </Link>
               </Button>
             </div>
           </div>
@@ -100,13 +107,27 @@ export default function InspectionTable({ title = "Recent Inspections", descript
         <table className="w-full min-w-[820px] text-sm">
           <thead>
             <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-              <th scope="col" className="px-3 py-3 font-medium">ID</th>
-              <th scope="col" className="px-3 py-3 font-medium">Building Name</th>
-              <th scope="col" className="px-3 py-3 font-medium">Inspection Type</th>
-              <th scope="col" className="px-3 py-3 font-medium">Inspection Date</th>
-              <th scope="col" className="px-3 py-3 font-medium">Findings</th>
-              <th scope="col" className="px-3 py-3 font-medium">Status</th>
-              <th scope="col" className="px-3 py-3 text-right font-medium">Actions</th>
+              <th scope="col" className="px-3 py-3 font-medium">
+                ID
+              </th>
+              <th scope="col" className="px-3 py-3 font-medium">
+                Building Name
+              </th>
+              <th scope="col" className="px-3 py-3 font-medium">
+                Inspection Type
+              </th>
+              <th scope="col" className="px-3 py-3 font-medium">
+                Inspection Date
+              </th>
+              <th scope="col" className="px-3 py-3 font-medium">
+                Findings
+              </th>
+              <th scope="col" className="px-3 py-3 font-medium">
+                Status
+              </th>
+              <th scope="col" className="px-3 py-3 text-right font-medium">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -117,14 +138,32 @@ export default function InspectionTable({ title = "Recent Inspections", descript
                 <td className="px-3 py-3 text-muted-foreground">{row.type}</td>
                 <td className="px-3 py-3 text-muted-foreground">{row.date}</td>
                 <td className="px-3 py-3">{row.findings}</td>
-                <td className="px-3 py-3"><StatusBadge status={row.status} /></td>
+                <td className="px-3 py-3">
+                  <StatusBadge status={row.status} />
+                </td>
                 <td className="px-3 py-3">
                   <div className="flex justify-end gap-1">
-                    <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label={`View ${row.shortId}`}>
-                      <Link to="/scanner"><Eye className="h-4 w-4" /></Link>
+                    <Button
+                      asChild
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 rounded-lg"
+                      aria-label={`View ${row.shortId}`}
+                    >
+                      <Link to="/scanner" search={{ inspectionId: row.id }}>
+                        <Eye className="h-4 w-4" />
+                      </Link>
                     </Button>
-                    <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label={`Edit ${row.shortId}`}>
-                      <Link to="/scanner"><Pencil className="h-4 w-4" /></Link>
+                    <Button
+                      asChild
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 rounded-lg"
+                      aria-label={`Edit ${row.shortId}`}
+                    >
+                      <Link to="/scanner" search={{ inspectionId: row.id }}>
+                        <Pencil className="h-4 w-4" />
+                      </Link>
                     </Button>
                   </div>
                 </td>
@@ -134,7 +173,9 @@ export default function InspectionTable({ title = "Recent Inspections", descript
         </table>
         {rows.length === 0 && (
           <p className="py-10 text-center text-sm text-muted-foreground">
-            {isLoading ? "Loading inspections…" : "No inspections yet. Start a new inspection to see it here."}
+            {isLoading
+              ? "Loading inspections…"
+              : "No inspections yet. Start a new inspection to see it here."}
           </p>
         )}
       </div>

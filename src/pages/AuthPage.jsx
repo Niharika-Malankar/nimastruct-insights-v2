@@ -63,7 +63,10 @@ export default function AuthPage() {
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       <section className="relative hidden overflow-hidden bg-ink p-10 text-primary-foreground lg:flex lg:flex-col lg:justify-between">
-        <div className="grid-pattern pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
+        <div
+          className="grid-pattern pointer-events-none absolute inset-0 opacity-40"
+          aria-hidden="true"
+        />
         <div className="relative flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand">
             <HardHat className="h-5 w-5" />
@@ -75,8 +78,8 @@ export default function AuthPage() {
             AI-assisted structural inspection, verified by engineers.
           </h2>
           <p className="mt-3 text-sm text-primary-foreground/75">
-            Capture building details, upload structural images and receive preliminary observations —
-            every finding is confirmed by a qualified engineer before it reaches a report.
+            Capture building details, upload structural images and receive preliminary observations
+            — every finding is confirmed by a qualified engineer before it reaches a report.
           </p>
         </div>
         <p className="relative text-xs text-primary-foreground/60">
@@ -93,19 +96,37 @@ export default function AuthPage() {
 
           <Tabs defaultValue="login" className="mt-5">
             <TabsList className="w-full rounded-xl">
-              <TabsTrigger value="login" className="flex-1 rounded-lg">Log in</TabsTrigger>
-              <TabsTrigger value="signup" className="flex-1 rounded-lg">Sign up</TabsTrigger>
+              <TabsTrigger value="login" className="flex-1 rounded-lg">
+                Log in
+              </TabsTrigger>
+              <TabsTrigger value="signup" className="flex-1 rounded-lg">
+                Sign up
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="login">
               <form className="mt-4 grid gap-4" onSubmit={handleLogin}>
                 <div className="space-y-1.5">
                   <Label htmlFor="loginEmail">Email</Label>
-                  <Input id="loginEmail" name="email" type="email" required className="rounded-xl" placeholder="you@firm.com" />
+                  <Input
+                    id="loginEmail"
+                    name="email"
+                    type="email"
+                    required
+                    className="rounded-xl"
+                    placeholder="you@firm.com"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="loginPassword">Password</Label>
-                  <Input id="loginPassword" name="password" type="password" required className="rounded-xl" placeholder="••••••••" />
+                  <Input
+                    id="loginPassword"
+                    name="password"
+                    type="password"
+                    required
+                    className="rounded-xl"
+                    placeholder="••••••••"
+                  />
                 </div>
                 <Button type="submit" className="rounded-xl" disabled={loading}>
                   {loading ? "Signing in…" : "Log in"}
@@ -117,15 +138,36 @@ export default function AuthPage() {
               <form className="mt-4 grid gap-4" onSubmit={handleSignup}>
                 <div className="space-y-1.5">
                   <Label htmlFor="name">Full name</Label>
-                  <Input id="name" name="fullName" required className="rounded-xl" placeholder="Er. Aditya Menon" />
+                  <Input
+                    id="name"
+                    name="fullName"
+                    required
+                    className="rounded-xl"
+                    placeholder="Er. Aditya Menon"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="signupEmail">Email</Label>
-                  <Input id="signupEmail" name="email" type="email" required className="rounded-xl" placeholder="you@firm.com" />
+                  <Input
+                    id="signupEmail"
+                    name="email"
+                    type="email"
+                    required
+                    className="rounded-xl"
+                    placeholder="you@firm.com"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="signupPassword">Password</Label>
-                  <Input id="signupPassword" name="password" type="password" minLength={6} required className="rounded-xl" placeholder="••••••••" />
+                  <Input
+                    id="signupPassword"
+                    name="password"
+                    type="password"
+                    minLength={6}
+                    required
+                    className="rounded-xl"
+                    placeholder="••••••••"
+                  />
                 </div>
                 <Button type="submit" className="rounded-xl" disabled={loading}>
                   {loading ? "Creating account…" : "Create account"}

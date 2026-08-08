@@ -1,7 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
 import ScannerPage from "@/pages/ScannerPage";
 
+const scannerSearchSchema = z.object({
+  inspectionId: z.string().optional(),
+});
+
 export const Route = createFileRoute("/_authenticated/scanner")({
+  validateSearch: scannerSearchSchema,
   head: () => ({
     meta: [
       { title: "AI Scanner — NimaStruct Inspection Workspace" },
@@ -17,5 +23,10 @@ export const Route = createFileRoute("/_authenticated/scanner")({
       },
     ],
   }),
-  component: ScannerPage,
+  component: ScannerRoute,
 });
+
+function ScannerRoute() {
+  const { inspectionId } = Route.useSearch();
+  return <ScannerPage urlInspectionId={inspectionId} />;
+}

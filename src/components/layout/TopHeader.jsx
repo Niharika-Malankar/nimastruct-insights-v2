@@ -51,7 +51,11 @@ export default function TopHeader({ title, subtitle, leading }) {
         <div className="flex shrink-0 items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="hidden h-9 gap-2 rounded-xl sm:inline-flex">
+              <Button
+                variant="outline"
+                size="sm"
+                className="hidden h-9 gap-2 rounded-xl sm:inline-flex"
+              >
                 <CalendarDays className="h-4 w-4" />
                 Last 30 Days
                 <ChevronDown className="h-3.5 w-3.5" />
@@ -81,11 +85,15 @@ export default function TopHeader({ title, subtitle, leading }) {
                 aria-label="User profile menu"
               >
                 <Avatar className="h-7 w-7">
-                  <AvatarFallback className="bg-ink text-xs text-primary-foreground">{initials}</AvatarFallback>
+                  <AvatarFallback className="bg-ink text-xs text-primary-foreground">
+                    {initials}
+                  </AvatarFallback>
                 </Avatar>
                 <span className="hidden text-xs leading-tight md:block">
                   <span className="block font-medium">{name}</span>
-                  <span className="block capitalize text-muted-foreground">{role ?? "Engineer"}</span>
+                  <span className="block capitalize text-muted-foreground">
+                    {role ?? "Engineer"}
+                  </span>
                 </span>
                 <ChevronDown className="hidden h-3.5 w-3.5 text-muted-foreground md:block" />
               </button>

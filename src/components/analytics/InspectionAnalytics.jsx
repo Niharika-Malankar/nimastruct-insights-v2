@@ -62,10 +62,18 @@ export default function InspectionAnalytics() {
     >
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="rounded-xl">
-          <TabsTrigger value="inspections" className="rounded-lg">Inspections</TabsTrigger>
-          <TabsTrigger value="defects" className="rounded-lg">Defects</TabsTrigger>
-          <TabsTrigger value="severity" className="rounded-lg">Severity</TabsTrigger>
-          <TabsTrigger value="reports" className="rounded-lg">Reports</TabsTrigger>
+          <TabsTrigger value="inspections" className="rounded-lg">
+            Inspections
+          </TabsTrigger>
+          <TabsTrigger value="defects" className="rounded-lg">
+            Defects
+          </TabsTrigger>
+          <TabsTrigger value="severity" className="rounded-lg">
+            Severity
+          </TabsTrigger>
+          <TabsTrigger value="reports" className="rounded-lg">
+            Reports
+          </TabsTrigger>
         </TabsList>
       </Tabs>
 

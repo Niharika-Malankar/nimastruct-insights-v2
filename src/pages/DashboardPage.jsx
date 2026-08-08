@@ -8,7 +8,7 @@ import InspectionSchedule from "@/components/dashboard/InspectionSchedule";
 import InspectionAnalytics from "@/components/analytics/InspectionAnalytics";
 import InspectionTable from "@/components/inspections/InspectionTable";
 import { Skeleton } from "@/components/ui/skeleton";
-import { overviewStats } from "@/data/sampleData";
+import { useDashboardStats } from "@/hooks/useDashboardStats";
 
 function DashboardSkeleton() {
   return (
@@ -28,6 +28,8 @@ function DashboardSkeleton() {
 
 export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
+  const { stats } = useDashboardStats();
+
   useEffect(() => {
     const t = setTimeout(() => setLoading(false), 600);
     return () => clearTimeout(t);
@@ -40,7 +42,7 @@ export default function DashboardPage() {
       ) : (
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {overviewStats.map((stat) => (
+            {stats.map((stat) => (
               <StatCard key={stat.id} stat={stat} />
             ))}
           </div>

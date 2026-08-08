@@ -4,9 +4,11 @@ import AppShell from "@/components/layout/AppShell";
 import InspectionTable from "@/components/inspections/InspectionTable";
 import StatCard from "@/components/dashboard/StatCard";
 import { Button } from "@/components/ui/button";
-import { overviewStats } from "@/data/sampleData";
+import { useDashboardStats } from "@/hooks/useDashboardStats";
 
 export default function InspectionsPage() {
+  const { stats } = useDashboardStats();
+
   return (
     <AppShell title="Inspections" subtitle="All structural inspections and their current status">
       <div className="space-y-4">
@@ -18,7 +20,7 @@ export default function InspectionsPage() {
           </Button>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {overviewStats.map((stat) => (
+          {stats.map((stat) => (
             <StatCard key={stat.id} stat={stat} />
           ))}
         </div>

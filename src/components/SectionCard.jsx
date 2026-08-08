@@ -1,6 +1,13 @@
 import { cn } from "@/lib/utils";
 
-export default function SectionCard({ title, description, action, children, className, bodyClassName }) {
+export default function SectionCard({
+  title,
+  description,
+  action,
+  children,
+  className,
+  bodyClassName,
+}) {
   return (
     <section className={cn("card-surface p-5 sm:p-6", className)}>
       {(title || action) && (

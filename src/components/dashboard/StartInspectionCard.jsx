@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 export default function StartInspectionCard() {
   return (
     <section className="relative overflow-hidden rounded-[1.125rem] bg-brand p-6 text-primary-foreground shadow-card">
-      <div className="grid-pattern pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+      <div
+        className="grid-pattern pointer-events-none absolute inset-0 opacity-60"
+        aria-hidden="true"
+      />
       <div
         className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rotate-12 border-2 border-white/20"
         aria-hidden="true"

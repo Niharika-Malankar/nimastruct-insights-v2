@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Paperclip, Send, Sparkles, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import AppShell from "@/components/layout/AppShell";
@@ -26,15 +26,12 @@ import {
   askInspectionAssistant,
   improveInspectionDetails,
 } from "@/services/aiService";
-import {
-  defectOptions,
-  severityOptions,
-  structuralComponents,
-} from "@/data/sampleData";
+import { defectOptions, severityOptions, structuralComponents } from "@/data/sampleData";
 import { useAuth } from "@/hooks/useAuth";
 import {
   createInspection,
   createReport,
+  listInspections,
   saveFinding,
   updateInspection,
   uploadInspectionImage,
@@ -49,9 +46,13 @@ const emptyDetails = {
   ownerName: "Green View Co-operative Housing Society",
   inspectionDate: "2026-07-24",
   inspectorName: "Ar. Nikita Rao",
+  inspectionType: "Structural Audit",
 };
 
-export default function ScannerPage() {
+/**
+ * @param {{ urlInspectionId?: string }} [props]
+ */
+export default function ScannerPage({ urlInspectionId } = {}) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -86,6 +87,30 @@ export default function ScannerPage() {
     age: `${details.buildingAge} Years Old`,
     location: details.location,
   };
+
+  const { data: inspections = [] } = useQuery({
+    queryKey: ["inspections"],
+    queryFn: listInspections,
+  });
+
+  useEffect(() => {
+    if (!urlInspectionId || !inspections.length || selected) return;
+    const match = inspections.find((i) => i.id === urlInspectionId);
+    if (!match) return;
+    setSelected(match);
+    setInspectionId(match.id);
+    setImageRecordId(null);
+    setDetails({
+      buildingName: match.building_name ?? match.building ?? "",
+      location: match.location ?? "",
+      buildingType: match.building_type ?? "Residential",
+      buildingAge: match.building_age ?? "",
+      ownerName: match.owner_name ?? "",
+      inspectionDate: match.inspection_date ?? "",
+      inspectorName: match.inspector_name ?? "",
+    });
+    setStep(1);
+  }, [urlInspectionId, inspections, selected]);
 
   const persistInspection = async () => {
     if (!user) {
@@ -201,7 +226,7 @@ export default function ScannerPage() {
       recommendation: "",
       remarks: "",
     });
-    setStep(4);
+    setStep(3);
     toast.success("Preliminary observation accepted for verification.");
   };
 
@@ -250,6 +275,7 @@ export default function ScannerPage() {
               ownerName: item.owner_name ?? "",
               inspectionDate: item.inspection_date ?? "",
               inspectorName: item.inspector_name ?? "",
+              inspectionType: item.inspection_type ?? item.type ?? "Structural Audit",
             });
             setStep(1);
           }}
@@ -266,7 +292,10 @@ export default function ScannerPage() {
         />
 
         <div className="space-y-4">
-          <SectionCard title="Inspection Progress" description="Track each stage of this inspection.">
+          <SectionCard
+            title="Inspection Progress"
+            description="Track each stage of this inspection."
+          >
             <ProgressSteps current={step} />
           </SectionCard>
 
@@ -288,43 +317,85 @@ export default function ScannerPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="buildingName">Building name</Label>
-                <Input id="buildingName" className="rounded-xl" value={details.buildingName} onChange={update("buildingName")} />
+                <Input
+                  id="buildingName"
+                  className="rounded-xl"
+                  value={details.buildingName}
+                  onChange={update("buildingName")}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="location">Building location</Label>
-                <Input id="location" className="rounded-xl" value={details.location} onChange={update("location")} />
+                <Input
+                  id="location"
+                  className="rounded-xl"
+                  value={details.location}
+                  onChange={update("location")}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="buildingType">Building type</Label>
-                <Select value={details.buildingType} onValueChange={(v) => setDetails((d) => ({ ...d, buildingType: v }))}>
-                  <SelectTrigger id="buildingType" className="rounded-xl"><SelectValue /></SelectTrigger>
+                <Select
+                  value={details.buildingType}
+                  onValueChange={(v) => setDetails((d) => ({ ...d, buildingType: v }))}
+                >
+                  <SelectTrigger id="buildingType" className="rounded-xl">
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     {["Residential", "Commercial", "Industrial", "Institutional"].map((t) => (
-                      <SelectItem key={t} value={t}>{t}</SelectItem>
+                      <SelectItem key={t} value={t}>
+                        {t}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="buildingAge">Building age (years)</Label>
-                <Input id="buildingAge" type="number" className="rounded-xl" value={details.buildingAge} onChange={update("buildingAge")} />
+                <Input
+                  id="buildingAge"
+                  type="number"
+                  className="rounded-xl"
+                  value={details.buildingAge}
+                  onChange={update("buildingAge")}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="ownerName">Owner or responsible authority</Label>
-                <Input id="ownerName" className="rounded-xl" value={details.ownerName} onChange={update("ownerName")} />
+                <Input
+                  id="ownerName"
+                  className="rounded-xl"
+                  value={details.ownerName}
+                  onChange={update("ownerName")}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="inspectionDate">Inspection date</Label>
-                <Input id="inspectionDate" type="date" className="rounded-xl" value={details.inspectionDate} onChange={update("inspectionDate")} />
+                <Input
+                  id="inspectionDate"
+                  type="date"
+                  className="rounded-xl"
+                  value={details.inspectionDate}
+                  onChange={update("inspectionDate")}
+                />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="inspectorName">Inspector name</Label>
-                <Input id="inspectorName" className="rounded-xl" value={details.inspectorName} onChange={update("inspectorName")} />
+                <Input
+                  id="inspectorName"
+                  className="rounded-xl"
+                  value={details.inspectorName}
+                  onChange={update("inspectorName")}
+                />
               </div>
             </div>
           </SectionCard>
 
-          <SectionCard title="Structural Component" description="Select the component being inspected.">
+          <SectionCard
+            title="Structural Component"
+            description="Select the component being inspected."
+          >
             <div className="flex flex-wrap gap-2" role="group" aria-label="Structural component">
               {structuralComponents.map((item) => (
                 <button
@@ -397,19 +468,37 @@ export default function ScannerPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="defectCategory">Defect category</Label>
-                  <Select value={verification.category} onValueChange={(v) => updateVerification("category", v)}>
-                    <SelectTrigger id="defectCategory" className="rounded-xl"><SelectValue /></SelectTrigger>
+                  <Select
+                    value={verification.category}
+                    onValueChange={(v) => updateVerification("category", v)}
+                  >
+                    <SelectTrigger id="defectCategory" className="rounded-xl">
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
-                      {defectOptions.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                      {defectOptions.map((d) => (
+                        <SelectItem key={d} value={d}>
+                          {d}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="finalSeverity">Final severity</Label>
-                  <Select value={verification.severity} onValueChange={(v) => updateVerification("severity", v)}>
-                    <SelectTrigger id="finalSeverity" className="rounded-xl"><SelectValue /></SelectTrigger>
+                  <Select
+                    value={verification.severity}
+                    onValueChange={(v) => updateVerification("severity", v)}
+                  >
+                    <SelectTrigger id="finalSeverity" className="rounded-xl">
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
-                      {severityOptions.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                      {severityOptions.map((s) => (
+                        <SelectItem key={s} value={s}>
+                          {s}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -434,11 +523,7 @@ export default function ScannerPage() {
                   placeholder="Additional professional remarks."
                 />
               </div>
-              <Button
-                className="rounded-xl sm:w-fit"
-                onClick={handleSaveFinding}
-                disabled={saving}
-              >
+              <Button className="rounded-xl sm:w-fit" onClick={handleSaveFinding} disabled={saving}>
                 {saving ? "Saving…" : "Save Verified Finding"}
               </Button>
             </div>
@@ -446,7 +531,9 @@ export default function ScannerPage() {
 
           <SectionCard title="NimaStruct AI Assistant">
             {assistantReply && (
-              <p className="mb-3 rounded-xl border border-border bg-muted/50 p-3 text-sm">{assistantReply}</p>
+              <p className="mb-3 rounded-xl border border-border bg-muted/50 p-3 text-sm">
+                {assistantReply}
+              </p>
             )}
             <form onSubmit={handleAsk} className="flex items-center gap-2">
               <Sparkles className="hidden h-4 w-4 shrink-0 text-brand sm:block" />
@@ -457,10 +544,22 @@ export default function ScannerPage() {
                 aria-label="Ask NimaStruct AI about this inspection"
                 className="h-11 rounded-xl"
               />
-              <Button type="button" variant="outline" size="icon" aria-label="Attach image" className="h-11 w-11 shrink-0 rounded-xl">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="Attach image"
+                className="h-11 w-11 shrink-0 rounded-xl"
+              >
                 <Paperclip className="h-4 w-4" />
               </Button>
-              <Button type="submit" size="icon" aria-label="Send question" className="h-11 w-11 shrink-0 rounded-xl" disabled={asking}>
+              <Button
+                type="submit"
+                size="icon"
+                aria-label="Send question"
+                className="h-11 w-11 shrink-0 rounded-xl"
+                disabled={asking}
+              >
                 <Send className="h-4 w-4" />
               </Button>
             </form>

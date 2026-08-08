@@ -15,14 +15,16 @@ const MOCK_OBSERVATIONS = [
     category: "Crack",
     severity: "Moderate",
     confidence: 82,
-    notes: "Linear discontinuity observed on the component face; width could not be measured from the image.",
+    notes:
+      "Linear discontinuity observed on the component face; width could not be measured from the image.",
   },
   {
     observation: "Possible cover spalling with exposed aggregate detected.",
     category: "Spalling",
     severity: "High",
     confidence: 77,
-    notes: "Loss of surface material visible; verify cover depth and reinforcement condition on site.",
+    notes:
+      "Loss of surface material visible; verify cover depth and reinforcement condition on site.",
   },
   {
     observation: "Possible dampness and efflorescence pattern detected.",
@@ -36,16 +38,17 @@ const MOCK_OBSERVATIONS = [
     category: "Corrosion",
     severity: "High",
     confidence: 80,
-    notes: "Rust-coloured staining visible; a half-cell potential survey is suggested for confirmation.",
+    notes:
+      "Rust-coloured staining visible; a half-cell potential survey is suggested for confirmation.",
   },
 ];
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function pickMock(seed = "") {
-  const index = Math.abs(
-    Array.from(String(seed)).reduce((acc, ch) => acc + ch.charCodeAt(0), 0),
-  ) % MOCK_OBSERVATIONS.length;
+  const index =
+    Math.abs(Array.from(String(seed)).reduce((acc, ch) => acc + ch.charCodeAt(0), 0)) %
+    MOCK_OBSERVATIONS.length;
   return MOCK_OBSERVATIONS[index];
 }
 

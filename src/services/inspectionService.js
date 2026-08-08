@@ -146,7 +146,7 @@ export async function getReportDetail(reportId) {
   const report = unwrap(
     await supabase
       .from("reports")
-      .select("*, inspections(*, findings(*))")
+      .select("*, inspections(*, findings(*, inspection_images(*)))")
       .eq("id", reportId)
       .maybeSingle(),
   );
@@ -165,6 +165,7 @@ export async function getReportDetail(reportId) {
     inspectionType: inspection.inspection_type ?? "Structural Audit",
     inspector: inspection.inspector_name ?? "—",
     licence: "—",
+    generatedAt: report.generated_at?.slice(0, 10) ?? "—",
     inspectionId: inspection.id ? `INS-${inspection.id.slice(0, 6).toUpperCase()}` : "—",
     summary: `Structural inspection of ${inspection.building_name ?? "the building"} recorded ${
       inspection.findings?.length ?? 0
@@ -182,6 +183,40 @@ export async function getReportDetail(reportId) {
       finalSeverity: f.final_severity ?? "—",
       recommendation: f.recommendation ?? "—",
       remarks: f.engineer_remarks ?? "—",
+      imagePath: f.inspection_images?.image_url ?? null,
     })),
   };
+}
+
+export async function approveReport(reportId) {
+  return unwrap(
+    await supabase
+      .from("reports")
+      .update({ approval_status: "Approved" })
+      .eq("id", reportId)
+      .select()
+      .single(),
+  );
+}
+
+export async function rejectReport(reportId) {
+  return unwrap(
+    await supabase
+      .from("reports")
+      .update({ approval_status: "Rejected" })
+      .eq("id", reportId)
+      .select()
+      .single(),
+  );
+}
+
+export async function submitReportForApproval(reportId) {
+  return unwrap(
+    await supabase
+      .from("reports")
+      .update({ approval_status: "Pending Approval" })
+      .eq("id", reportId)
+      .select()
+      .single(),
+  );
 }

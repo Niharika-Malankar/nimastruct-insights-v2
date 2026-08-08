@@ -132,7 +132,9 @@ export default function AppShell({ title, subtitle, children, contentClassName }
               </button>
             }
           />
-          <main className={cn("px-4 pb-12 pt-4 sm:px-6 lg:px-8", contentClassName)}>{children}</main>
+          <main className={cn("px-4 pb-12 pt-4 sm:px-6 lg:px-8", contentClassName)}>
+            {children}
+          </main>
         </div>
       </div>
     </TooltipProvider>

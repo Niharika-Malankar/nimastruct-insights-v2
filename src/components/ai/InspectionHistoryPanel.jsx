@@ -51,7 +51,9 @@ export default function InspectionHistoryPanel({ selectedId, onSelect, onNew }) 
               )}
             >
               <p className="truncate text-sm font-medium">{item.building}</p>
-              <p className="text-xs text-muted-foreground">{item.type} · {item.date}</p>
+              <p className="text-xs text-muted-foreground">
+                {item.type} · {item.date}
+              </p>
               <StatusBadge status={item.status} className="mt-2" />
             </button>
           </li>

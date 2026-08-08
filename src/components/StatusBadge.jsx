@@ -7,6 +7,7 @@ const tones = {
   "In Progress": "bg-brand-soft text-brand-hover border-brand/20",
   "Needs Review": "bg-warning/10 text-warning border-warning/20",
   "Pending Approval": "bg-warning/10 text-warning border-warning/20",
+  Rejected: "bg-critical/10 text-critical border-critical/20",
   Draft: "bg-muted text-muted-foreground border-border",
   "High Priority": "bg-brand-soft text-brand-hover border-brand/20",
   High: "bg-brand-soft text-brand-hover border-brand/20",

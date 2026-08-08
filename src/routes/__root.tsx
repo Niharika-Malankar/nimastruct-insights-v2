@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
-import { AuthProvider } from "@/hooks/useAuth";
+import { AuthProvider } from "@/hooks/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -90,7 +90,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "NimaStruct — AI-Assisted Structural Inspection" },
       {
         property: "og:description",
-        content: "Create inspections, review AI preliminary observations and generate audit reports.",
+        content:
+          "Create inspections, review AI preliminary observations and generate audit reports.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
